@@ -222,19 +222,23 @@ private:
                                                    [this] { playCallback(); },
                                                    MultiButton::DrawingMode::IconOnly,
                                                    Colours::limegreen,
-                                                   fontaudio::Play };
+                                                   fontaudio::Play,
+                                                   "Play" };
         // Mode when no track is shown (play disabled)
-        playButtonInactiveInfo = MultiButton::Mode {
-            "Play-Inactive",    "Nothing to play.", [] {}, MultiButton::DrawingMode::IconOnly,
-            Colours::lightgrey, fontaudio::Play
-        };
+        playButtonInactiveInfo =
+            MultiButton::Mode {
+                "Play-Inactive",    "Nothing to play.", [] {}, MultiButton::DrawingMode::IconOnly,
+                Colours::lightgrey, fontaudio::Play,    "Play"
+            }
+                .asInactive();
         // Mode during playback (pause enabled)
         pauseButtonInfo = MultiButton::Mode { "Pause",
                                               "Click to pause playback.",
                                               [this] { pauseCallback(); },
                                               MultiButton::DrawingMode::IconOnly,
                                               Colours::yellow,
-                                              fontaudio::Pause };
+                                              fontaudio::Pause,
+                                              "Pause" };
         playPauseButton.addMode(playButtonActiveInfo);
         playPauseButton.addMode(playButtonInactiveInfo);
         playPauseButton.addMode(pauseButtonInfo);
@@ -247,12 +251,15 @@ private:
                                 [this] { stopPlayback(); },
                                 MultiButton::DrawingMode::IconOnly,
                                 Colours::orangered,
-                                fontaudio::Stop };
+                                fontaudio::Stop,
+                                "Stop" };
         // Mode when there is nothing to stop (stop disabled)
-        stopButtonInactiveInfo = MultiButton::Mode {
-            "Stop-Inactive",    "Nothing to stop.", [] {}, MultiButton::DrawingMode::IconOnly,
-            Colours::lightgrey, fontaudio::Stop
-        };
+        stopButtonInactiveInfo =
+            MultiButton::Mode {
+                "Stop-Inactive",    "Nothing to stop.", [] {}, MultiButton::DrawingMode::IconOnly,
+                Colours::lightgrey, fontaudio::Stop,    "Stop"
+            }
+                .asInactive();
         stopButton.addMode(stopButtonActiveInfo);
         stopButton.addMode(stopButtonInactiveInfo);
         addAndMakeVisible(stopButton);

@@ -299,37 +299,48 @@ void MediaDisplayComponent::initializeButtons()
     chooseFileButton.setComponentID(TutorialTargets::trackFolderButton);
 
     // Mode when a playable file is loaded
-    playButtonActiveInfo =
-        MultiButton::Mode { "Play-Active",       "Click to start playback.",
-                            [this] { start(); }, MultiButton::DrawingMode::IconOnly,
-                            Colours::limegreen,  fontaudio::Play };
+    playButtonActiveInfo = MultiButton::Mode { "Play-Active",
+                                               "Click to start playback.",
+                                               [this] { start(); },
+                                               MultiButton::DrawingMode::IconOnly,
+                                               Colours::limegreen,
+                                               fontaudio::Play,
+                                               "Play" };
     // Mode when there is nothing to play
-    playButtonInactiveInfo = MultiButton::Mode {
-        "Play-Inactive",    "Nothing to play.", [] {}, MultiButton::DrawingMode::IconOnly,
-        Colours::lightgrey, fontaudio::Play
-    };
+    playButtonInactiveInfo =
+        MultiButton::Mode {
+            "Play-Inactive",    "Nothing to play.", [] {}, MultiButton::DrawingMode::IconOnly,
+            Colours::lightgrey, fontaudio::Play,    "Play"
+        }
+            .asInactive();
     // Mode during playback, which keeps the playback position for resuming
     pauseButtonInfo = MultiButton::Mode { "Pause",
                                           "Click to pause playback.",
                                           [this] { pause(); },
                                           MultiButton::DrawingMode::IconOnly,
                                           Colours::yellow,
-                                          fontaudio::Pause };
+                                          fontaudio::Pause,
+                                          "Pause" };
     playPauseButton.addMode(playButtonActiveInfo);
     playPauseButton.addMode(playButtonInactiveInfo);
     playPauseButton.addMode(pauseButtonInfo);
     headerComponent.addAndMakeVisible(playPauseButton);
 
     // Mode while playing or paused
-    stopButtonActiveInfo =
-        MultiButton::Mode { "Stop-Active",      "Click to stop playback and return to the start.",
-                            [this] { stop(); }, MultiButton::DrawingMode::IconOnly,
-                            Colours::orangered, fontaudio::Stop };
+    stopButtonActiveInfo = MultiButton::Mode { "Stop-Active",
+                                               "Click to stop playback and return to the start.",
+                                               [this] { stop(); },
+                                               MultiButton::DrawingMode::IconOnly,
+                                               Colours::orangered,
+                                               fontaudio::Stop,
+                                               "Stop" };
     // Mode when there is nothing to stop
-    stopButtonInactiveInfo = MultiButton::Mode {
-        "Stop-Inactive",    "Nothing to stop.", [] {}, MultiButton::DrawingMode::IconOnly,
-        Colours::lightgrey, fontaudio::Stop
-    };
+    stopButtonInactiveInfo =
+        MultiButton::Mode {
+            "Stop-Inactive",    "Nothing to stop.", [] {}, MultiButton::DrawingMode::IconOnly,
+            Colours::lightgrey, fontaudio::Stop,    "Stop"
+        }
+            .asInactive();
     stopButton.addMode(stopButtonActiveInfo);
     stopButton.addMode(stopButtonInactiveInfo);
     headerComponent.addAndMakeVisible(stopButton);
@@ -339,13 +350,16 @@ void MediaDisplayComponent::initializeButtons()
                                                      [this] { chooseFileCallback(); },
                                                      MultiButton::DrawingMode::IconOnly,
                                                      Colours::lightblue,
-                                                     fontawesome::Folder };
+                                                     fontawesome::Folder,
+                                                     "Choose file" };
     chooseFileButtonInactiveInfo = MultiButton::Mode { "ChooseFile-Inactive",
                                                        "Cannot choose file while processing.",
                                                        [] {},
                                                        MultiButton::DrawingMode::IconOnly,
                                                        Colours::lightgrey,
-                                                       fontawesome::Folder };
+                                                       fontawesome::Folder,
+                                                       "Choose file" }
+                                       .asInactive();
     chooseFileButton.addMode(chooseFileButtonActiveInfo);
     chooseFileButton.addMode(chooseFileButtonInactiveInfo);
     headerComponent.addAndMakeVisible(chooseFileButton);
@@ -356,12 +370,15 @@ void MediaDisplayComponent::initializeButtons()
                                                    [this] { saveFileCallback(); },
                                                    MultiButton::DrawingMode::IconOnly,
                                                    Colours::lightblue,
-                                                   fontawesome::Save };
+                                                   fontawesome::Save,
+                                                   "Save" };
     // Mode when there is nothing to save
-    saveFileButtonInactiveInfo = MultiButton::Mode {
-        "Save-Inactive",    "Nothing to save.", [] {}, MultiButton::DrawingMode::IconOnly,
-        Colours::lightgrey, fontawesome::Save
-    };
+    saveFileButtonInactiveInfo =
+        MultiButton::Mode {
+            "Save-Inactive",    "Nothing to save.", [] {}, MultiButton::DrawingMode::IconOnly,
+            Colours::lightgrey, fontawesome::Save,  "Save"
+        }
+            .asInactive();
     saveFileButton.addMode(saveFileButtonActiveInfo);
     saveFileButton.addMode(saveFileButtonInactiveInfo);
     headerComponent.addAndMakeVisible(saveFileButton);
@@ -372,12 +389,15 @@ void MediaDisplayComponent::initializeButtons()
                                                    [this] { copyFileCallback(); },
                                                    MultiButton::DrawingMode::IconOnly,
                                                    Colours::lightblue,
-                                                   fontawesome::Copy };
+                                                   fontawesome::Copy,
+                                                   "Copy" };
     // Mode when there is nothing to copy
-    copyFileButtonInactiveInfo = MultiButton::Mode {
-        "Copy-Inactive",    "Nothing to copy.", [] {}, MultiButton::DrawingMode::IconOnly,
-        Colours::lightgrey, fontawesome::Copy
-    };
+    copyFileButtonInactiveInfo =
+        MultiButton::Mode {
+            "Copy-Inactive",    "Nothing to copy.", [] {}, MultiButton::DrawingMode::IconOnly,
+            Colours::lightgrey, fontawesome::Copy,  "Copy"
+        }
+            .asInactive();
     copyFileButton.addMode(copyFileButtonActiveInfo);
     copyFileButton.addMode(copyFileButtonInactiveInfo);
     headerComponent.addAndMakeVisible(copyFileButton);

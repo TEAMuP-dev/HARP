@@ -432,7 +432,8 @@ private:
                                                 [this] { addFileCallback(); },
                                                 MultiButton::DrawingMode::IconOnly,
                                                 Colours::lightblue,
-                                                fontawesome::Folder };
+                                                fontawesome::Folder,
+                                                "Add file" };
         addFileButton.addMode(addFileButtonInfo);
         controlsComponent.addAndMakeVisible(addFileButton);
 
@@ -443,13 +444,18 @@ private:
             [this] { removeSelectionCallback(); },
             MultiButton::DrawingMode::IconOnly,
             Colours::orangered,
-            fontawesome::Remove
+            fontawesome::Remove,
+            "Remove track"
         };
         // Mode when there is no track selected (remove disabled)
-        removeSelectionButtonInactiveInfo = MultiButton::Mode {
-            "RemoveSelection-Inactive",         "No track selected.", [] {},
-            MultiButton::DrawingMode::IconOnly, Colours::lightgrey,   fontawesome::Remove
-        };
+        removeSelectionButtonInactiveInfo = MultiButton::Mode { "RemoveSelection-Inactive",
+                                                                "No track selected.",
+                                                                [] {},
+                                                                MultiButton::DrawingMode::IconOnly,
+                                                                Colours::lightgrey,
+                                                                fontawesome::Remove,
+                                                                "Remove track" }
+                                                .asInactive();
         removeSelectionButton.addMode(removeSelectionButtonActiveInfo);
         removeSelectionButton.addMode(removeSelectionButtonInactiveInfo);
         controlsComponent.addAndMakeVisible(removeSelectionButton);
@@ -461,12 +467,15 @@ private:
                                 [this] { saveFileCallback(); },
                                 MultiButton::DrawingMode::IconOnly,
                                 Colours::lightblue,
-                                fontawesome::Save };
+                                fontawesome::Save,
+                                "Save" };
         // Mode when there is no track selected (save file disabled)
-        saveFileButtonInactiveInfo = MultiButton::Mode {
-            "Save-Inactive",    "Nothing to save.", [] {}, MultiButton::DrawingMode::IconOnly,
-            Colours::lightgrey, fontawesome::Save
-        };
+        saveFileButtonInactiveInfo =
+            MultiButton::Mode {
+                "Save-Inactive",    "Nothing to save.", [] {}, MultiButton::DrawingMode::IconOnly,
+                Colours::lightgrey, fontawesome::Save,  "Save"
+            }
+                .asInactive();
         saveFileButton.addMode(saveFileButtonActiveInfo);
         saveFileButton.addMode(saveFileButtonInactiveInfo);
         controlsComponent.addAndMakeVisible(saveFileButton);
@@ -478,7 +487,8 @@ private:
             [this] { sendToDAWCallback(); },
             MultiButton::DrawingMode::IconOnly,
             Colours::orange,
-            fontawesome::ArrowCircleORight
+            fontawesome::ArrowCircleORight,
+            "Send to DAW"
         };
         // Mode when the only DAW-linked track is selected
         sendToDAWButtonSelectedInfo =
@@ -487,14 +497,18 @@ private:
                                 [] {},
                                 MultiButton::DrawingMode::IconOnly,
                                 Colours::lightgrey,
-                                fontawesome::ArrowCircleORight };
+                                fontawesome::ArrowCircleORight,
+                                "Send to DAW" }
+                .asInactive();
         // Mode when no track is selected
         sendToDAWButtonInactiveInfo1 = MultiButton::Mode { "SendToDAW-Inactive1",
                                                            "No track selected.",
                                                            [] {},
                                                            MultiButton::DrawingMode::IconOnly,
                                                            Colours::lightgrey,
-                                                           fontawesome::ArrowCircleORight };
+                                                           fontawesome::ArrowCircleORight,
+                                                           "Send to DAW" }
+                                           .asInactive();
         // Mode when DAW-linked tracks are unavailable
         sendToDAWButtonInactiveInfo2 =
             MultiButton::Mode { "SendToDAW-Inactive2",
@@ -502,7 +516,9 @@ private:
                                 [] {},
                                 MultiButton::DrawingMode::IconOnly,
                                 Colours::lightgrey,
-                                fontawesome::ArrowCircleORight };
+                                fontawesome::ArrowCircleORight,
+                                "Send to DAW" }
+                .asInactive();
         sendToDAWButton.addMode(sendToDAWButtonActiveInfo);
         sendToDAWButton.addMode(sendToDAWButtonSelectedInfo);
         sendToDAWButton.addMode(sendToDAWButtonInactiveInfo1);

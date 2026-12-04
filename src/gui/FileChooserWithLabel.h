@@ -156,14 +156,16 @@ private:
                                                  [this] { launchFileChooser(); },
                                                  MultiButton::DrawingMode::IconOnly,
                                                  Colours::lightblue,
-                                                 fontawesome::Folder };
+                                                 fontawesome::Folder,
+                                                 "Choose file" };
 
         removeFileModeInfo = MultiButton::Mode { "RemoveFile",
                                                  "Click to remove the selected file.",
                                                  [this] { clearFile(); },
                                                  MultiButton::DrawingMode::IconOnly,
                                                  Colours::orangered,
-                                                 fontawesome::Remove };
+                                                 fontawesome::Remove,
+                                                 "Remove file" };
 
         actionButton.addMode(chooseFileModeInfo);
         actionButton.addMode(removeFileModeInfo);

@@ -99,6 +99,8 @@ void MultiButton::addMode(const Mode& mode)
 
     // Add new mode to dictionary
     modes[mode.displayLabel] = mode;
+
+    hasInactiveMode = hasInactiveMode || mode.isInactive;
 }
 
 void MultiButton::setMode(const String& modeKey)
@@ -109,7 +111,19 @@ void MultiButton::setMode(const String& modeKey)
 
         setButtonText(modes[currentModeKey].displayLabel);
 
+        // Expose mode to assistive technology (essential for icon-only buttons)
+        const auto& name = modes[currentModeKey].accessibleName;
+        setTitle(name.isNotEmpty() ? name : modes[currentModeKey].displayLabel);
+        setDescription(modes[currentModeKey].instructions);
+        setHelpText(modes[currentModeKey].instructions);
+        setTooltip(modes[currentModeKey].instructions);
+
         onClick = modes[currentModeKey].callback;
+
+        if (hasInactiveMode)
+        {
+            setEnabled(! modes[currentModeKey].isInactive);
+        }
 
         if (isMouseOver())
         {
