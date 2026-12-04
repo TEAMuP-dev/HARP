@@ -186,7 +186,7 @@ private:
 
         textComponent->setText(info->value);
 
-        addHandler(&textBox, info);
+        addHandler(*textComponent, &textBox, info);
         textBox.addListener(info);
 
         return textComponent;
@@ -201,7 +201,7 @@ private:
         numberBox.setRange(info->minimum, info->maximum, info->step);
         numberBox.setValue(info->value, dontSendNotification);
 
-        addHandler(&numberBox, info);
+        addHandler(*numberComponent, &numberBox, info);
         numberBox.addListener(info);
 
         return numberComponent;
@@ -215,7 +215,7 @@ private:
 
         toggleComponent->setToggleState(info->value, dontSendNotification);
 
-        addHandler(&toggle, info);
+        addHandler(*toggleComponent, &toggle, info);
         toggle.addListener(info);
 
         return toggleComponent;
@@ -232,7 +232,7 @@ private:
         slider.setValue(info->value);
         slider.setTextBoxStyle(Slider::TextBoxBelow, false, 80, 20);
 
-        addHandler(&slider, info);
+        addHandler(*sliderComponent, &slider, info);
         slider.addListener(info);
 
         return sliderComponent;
@@ -268,7 +268,7 @@ private:
         dropdown.setTextWhenNoChoicesAvailable("Empty");
         dropdownComponent->setMinimumContentWidth(widestOptionText);
 
-        addHandler(&dropdown, info);
+        addHandler(*dropdownComponent, &dropdown, info);
         dropdown.addListener(info);
 
         return dropdownComponent;
@@ -285,7 +285,7 @@ private:
         multiSelectComponent->setSelection(selected);
         multiSelectComponent->addListener(info);
 
-        addHandler(&multiSelectComponent->getSelectionButton(), info);
+        addHandler(*multiSelectComponent, &multiSelectComponent->getSelectionButton(), info);
 
         return multiSelectComponent;
     }
@@ -302,13 +302,13 @@ private:
 
         fileChooserComponent->addListener(info);
 
-        addHandler(fileChooserComponent.get(), info);
+        addHandler(*fileChooserComponent, fileChooserComponent.get(), info);
 
         return fileChooserComponent;
     }
 
-    // Shows a control's description in the instructions box while hovering over it
-    void addHandler(Component* comp, ModelComponentInfo* info)
+    // Shows a control's description in the instructions box while it is hovered or focused
+    void addHandler(ControlComponent& wrapper, Component* comp, ModelComponentInfo* info)
     {
         // Expose the same help text to assistive technology, not only through mouse hover
         comp->setDescription(info->info);
@@ -329,6 +329,20 @@ private:
         handler->attach();
 
         handlers.push_back(std::move(handler));
+
+        // Keyboard users never trigger mouse events, so show the instructions on focus too
+        // Text is captured by value since focus can move while controls are being torn down
+        wrapper.onFocusChange = [this, text = String(info->info)](bool isFocused)
+        {
+            if (! isFocused)
+            {
+                instructionsMessage->clearMessage();
+            }
+            else if (text.isNotEmpty())
+            {
+                instructionsMessage->setMessage(text);
+            }
+        };
     }
 
     struct RowEntry

@@ -22,6 +22,8 @@ public:
         slider.setTitle(labelText);
         label.setTitle(labelText);
         slider.setColour(Slider::thumbColourId, Colours::coral);
+        // Sliders do not accept keyboard focus by default
+        slider.setWantsKeyboardFocus(true);
 
         addAndMakeVisible(label);
         addAndMakeVisible(slider);

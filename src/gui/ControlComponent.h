@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <functional>
+
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "Palette.h"
@@ -22,7 +24,7 @@ using namespace juce;
 class ControlComponent : public Component
 {
 public:
-    virtual ~ControlComponent() = default;
+    ~ControlComponent() override = default;
 
     /**
      * Returns the width this control should be given when there is room for it.
@@ -40,6 +42,17 @@ public:
      * This includes the label width plus any necessary padding.
      */
     virtual int getMinimumRequiredWidth() const = 0;
+
+    /** Called when keyboard focus enters (true) or leaves (false) this control. */
+    std::function<void(bool)> onFocusChange;
+
+    void focusOfChildComponentChanged(FocusChangeType /*cause*/) override
+    {
+        if (onFocusChange)
+        {
+            onFocusChange(hasKeyboardFocus(true));
+        }
+    }
 
 protected:
     /** Default padding around the label */
