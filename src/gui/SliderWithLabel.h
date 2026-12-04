@@ -19,6 +19,8 @@ public:
         label.setText(labelText, dontSendNotification);
         label.setJustificationType(Justification::centred);
 
+        slider.setTitle(labelText);
+        label.setTitle(labelText);
         slider.setColour(Slider::thumbColourId, Colours::coral);
 
         addAndMakeVisible(label);

@@ -16,6 +16,7 @@ public:
     ToggleWithLabel(const String& labelText = {})
     {
         toggleButton.setButtonText(labelText);
+        toggleButton.setTitle(labelText);
         addAndMakeVisible(toggleButton);
     }
 

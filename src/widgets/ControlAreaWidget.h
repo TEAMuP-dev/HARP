@@ -310,6 +310,14 @@ private:
     // Shows a control's description in the instructions box while hovering over it
     void addHandler(Component* comp, ModelComponentInfo* info)
     {
+        // Expose the same help text to assistive technology, not only through mouse hover
+        comp->setDescription(info->info);
+        comp->setHelpText(info->info);
+        if (auto* tooltipClient = dynamic_cast<SettableTooltipClient*>(comp))
+        {
+            tooltipClient->setTooltip(info->info);
+        }
+
         auto handler = std::make_unique<HoverHandler>(*comp);
 
         handler->onMouseEnter = [this, info]
