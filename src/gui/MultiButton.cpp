@@ -6,6 +6,9 @@ MultiButton::MultiButton(const String& buttonName) : TextButton(buttonName)
 
     setToggleState(false, dontSendNotification);
 
+    // Make sure the button can be reached with the keyboard
+    setWantsKeyboardFocus(true);
+
     fontawesomeHelper = std::make_shared<fontawesome::IconHelper>();
     fontaudioHelper = std::make_shared<fontaudio::IconHelper>();
 }
@@ -76,6 +79,36 @@ void MultiButton::paintButton(Graphics& g,
             fontaudioHelper->drawCenterdAt(g, icon, getLocalBounds(), 1.0f);
         }
     }
+
+    // Visible keyboard focus indicator (the custom painting above bypasses the default one)
+    if (hasKeyboardFocus(false) && isEnabled())
+    {
+        g.setColour(findColour(TextButton::textColourOnId).contrasting(1.0f));
+        g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(1.5f), 4.0f, 2.0f);
+        g.setColour(findColour(TextButton::textColourOnId));
+        g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(3.5f), 3.0f, 1.0f);
+    }
+}
+
+void MultiButton::focusGained(FocusChangeType cause)
+{
+    TextButton::focusGained(cause);
+
+    // Keyboard users never trigger mouseEnter, so show the instructions on focus too
+    updateInstructions();
+    repaint();
+}
+
+void MultiButton::focusLost(FocusChangeType cause)
+{
+    TextButton::focusLost(cause);
+
+    if (instructionsMessage != nullptr && ! isMouseOver())
+    {
+        instructionsMessage->clearMessage();
+    }
+
+    repaint();
 }
 
 void MultiButton::resized()

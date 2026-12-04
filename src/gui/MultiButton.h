@@ -149,6 +149,9 @@ public:
     void addMode(const Mode& mode);
     void setMode(const String& modeKey);
 
+    void focusGained(FocusChangeType cause) override;
+    void focusLost(FocusChangeType cause) override;
+
     void mouseEnter(const MouseEvent& event) override;
     void mouseExit(const MouseEvent& event) override;
 
