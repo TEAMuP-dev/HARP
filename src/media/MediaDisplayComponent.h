@@ -100,6 +100,12 @@ public:
     void paint(Graphics& g) override;
     void paintOverChildren(Graphics& g) override;
     virtual void resized() override;
+
+    // A thumbnail track can be reached with the Tab key and selected without a mouse
+    bool keyPressed(const KeyPress& key) override;
+    void focusGained(FocusChangeType cause) override;
+    void focusLost(FocusChangeType cause) override;
+    std::unique_ptr<AccessibilityHandler> createAccessibilityHandler() override;
     void repositionLabels();
 
     // Returns a fixed height in pixels this display should occupy, or 0 to use flex sizing.
@@ -377,6 +383,9 @@ private:
     const DisplayMode displayMode;
 
     bool isSelected = false;
+
+    // Only for focus that arrived by keyboard, not by a click
+    bool showFocusRing = false;
     bool paused = false;
     bool fileLoadingEnabled = true;
 
