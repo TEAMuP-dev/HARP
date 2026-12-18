@@ -152,6 +152,9 @@ public:
     // Describes the button to screen readers in every mode, in place of the mode's instructions
     void setFixedDescription(const String& description);
 
+    // Added to the name in every mode, to tell apart buttons that would otherwise sound alike
+    void setNameContext(const String& context);
+
     void focusGained(FocusChangeType cause) override;
     void focusLost(FocusChangeType cause) override;
 
@@ -164,6 +167,7 @@ public:
 
 private:
     void updateInstructions();
+    void updateTitle();
 
     std::shared_ptr<fontawesome::IconHelper> fontawesomeHelper;
     std::shared_ptr<fontaudio::IconHelper> fontaudioHelper;
@@ -173,6 +177,7 @@ private:
     String currentModeKey;
 
     String fixedDescription;
+    String nameContext;
 
     // Only buttons with an inactive mode have their enablement controlled by the mode
     bool hasInactiveMode = false;

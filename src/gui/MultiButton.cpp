@@ -145,8 +145,7 @@ void MultiButton::setMode(const String& modeKey)
         setButtonText(modes[currentModeKey].displayLabel);
 
         // Expose mode to assistive technology (essential for icon-only buttons)
-        const auto& name = modes[currentModeKey].accessibleName;
-        setTitle(name.isNotEmpty() ? name : modes[currentModeKey].displayLabel);
+        updateTitle();
         setDescription(fixedDescription.isNotEmpty() ? fixedDescription
                                                      : modes[currentModeKey].instructions);
         setHelpText(modes[currentModeKey].instructions);
@@ -175,6 +174,21 @@ void MultiButton::setFixedDescription(const String& description)
     // Applied here too, since the current mode may not be set again
     setDescription(fixedDescription.isNotEmpty() ? fixedDescription
                                                  : modes[currentModeKey].instructions);
+}
+
+void MultiButton::setNameContext(const String& context)
+{
+    nameContext = context;
+
+    updateTitle();
+}
+
+void MultiButton::updateTitle()
+{
+    const auto& mode = modes[currentModeKey];
+    const String name = mode.accessibleName.isNotEmpty() ? mode.accessibleName : mode.displayLabel;
+
+    setTitle(nameContext.isNotEmpty() ? name + ", " + nameContext : name);
 }
 
 void MultiButton::updateInstructions()

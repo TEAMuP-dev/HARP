@@ -21,6 +21,7 @@ public:
         addAndMakeVisible(label);
 
         initializeButton();
+        actionButton.setNameContext(labelText);
         addAndMakeVisible(actionButton);
     }
 
