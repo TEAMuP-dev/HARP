@@ -115,6 +115,12 @@ public:
     // Extensions with a leading dot (e.g., ".json"), where none means any file
     void setFileTypes(const StringArray& extensions) { fileTypes = extensions; }
 
+    // Describes the field on the button, which is what takes the keyboard focus
+    void setFieldDescription(const String& description)
+    {
+        actionButton.setFixedDescription(description);
+    }
+
     void setRequired(bool req)
     {
         required = req;

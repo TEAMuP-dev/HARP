@@ -303,6 +303,7 @@ private:
         fileChooserComponent->addListener(info);
 
         addHandler(*fileChooserComponent, fileChooserComponent.get(), info);
+        fileChooserComponent->setFieldDescription(info->info);
 
         return fileChooserComponent;
     }

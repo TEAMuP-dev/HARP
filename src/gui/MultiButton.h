@@ -149,6 +149,9 @@ public:
     void addMode(const Mode& mode);
     void setMode(const String& modeKey);
 
+    // Describes the button to screen readers in every mode, in place of the mode's instructions
+    void setFixedDescription(const String& description);
+
     void focusGained(FocusChangeType cause) override;
     void focusLost(FocusChangeType cause) override;
 
@@ -168,6 +171,8 @@ private:
     std::unordered_map<String, Mode> modes;
 
     String currentModeKey;
+
+    String fixedDescription;
 
     // Only buttons with an inactive mode have their enablement controlled by the mode
     bool hasInactiveMode = false;
