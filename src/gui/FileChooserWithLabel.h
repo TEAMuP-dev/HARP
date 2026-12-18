@@ -21,6 +21,7 @@ public:
         addAndMakeVisible(label);
 
         initializeButton();
+        actionButton.setNameContext(labelText);
         addAndMakeVisible(actionButton);
     }
 
@@ -115,6 +116,12 @@ public:
     // Extensions with a leading dot (e.g., ".json"), where none means any file
     void setFileTypes(const StringArray& extensions) { fileTypes = extensions; }
 
+    // Describes the field on the button, which is what takes the keyboard focus
+    void setFieldDescription(const String& description)
+    {
+        actionButton.setFixedDescription(description);
+    }
+
     void setRequired(bool req)
     {
         required = req;
@@ -156,14 +163,16 @@ private:
                                                  [this] { launchFileChooser(); },
                                                  MultiButton::DrawingMode::IconOnly,
                                                  Colours::lightblue,
-                                                 fontawesome::Folder };
+                                                 fontawesome::Folder,
+                                                 "Choose file" };
 
         removeFileModeInfo = MultiButton::Mode { "RemoveFile",
                                                  "Click to remove the selected file.",
                                                  [this] { clearFile(); },
                                                  MultiButton::DrawingMode::IconOnly,
                                                  Colours::orangered,
-                                                 fontawesome::Remove };
+                                                 fontawesome::Remove,
+                                                 "Remove file" };
 
         actionButton.addMode(chooseFileModeInfo);
         actionButton.addMode(removeFileModeInfo);

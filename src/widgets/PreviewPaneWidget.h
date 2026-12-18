@@ -68,6 +68,7 @@ public:
         minimized = shouldBeMinimized;
 
         minimizeButton.setPointingUp(minimized);
+        minimizeButton.setTitle(minimized ? "Restore preview pane" : "Minimize preview pane");
         minimizeButton.setInstructions(minimized ? "Click to restore the preview pane."
                                                  : "Click to minimize the preview pane.");
         resized();
@@ -222,19 +223,23 @@ private:
                                                    [this] { playCallback(); },
                                                    MultiButton::DrawingMode::IconOnly,
                                                    Colours::limegreen,
-                                                   fontaudio::Play };
+                                                   fontaudio::Play,
+                                                   "Play" };
         // Mode when no track is shown (play disabled)
-        playButtonInactiveInfo = MultiButton::Mode {
-            "Play-Inactive",    "Nothing to play.", [] {}, MultiButton::DrawingMode::IconOnly,
-            Colours::lightgrey, fontaudio::Play
-        };
+        playButtonInactiveInfo =
+            MultiButton::Mode {
+                "Play-Inactive",    "Nothing to play.", [] {}, MultiButton::DrawingMode::IconOnly,
+                Colours::lightgrey, fontaudio::Play,    "Play"
+            }
+                .asInactive();
         // Mode during playback (pause enabled)
         pauseButtonInfo = MultiButton::Mode { "Pause",
                                               "Click to pause playback.",
                                               [this] { pauseCallback(); },
                                               MultiButton::DrawingMode::IconOnly,
                                               Colours::yellow,
-                                              fontaudio::Pause };
+                                              fontaudio::Pause,
+                                              "Pause" };
         playPauseButton.addMode(playButtonActiveInfo);
         playPauseButton.addMode(playButtonInactiveInfo);
         playPauseButton.addMode(pauseButtonInfo);
@@ -247,12 +252,15 @@ private:
                                 [this] { stopPlayback(); },
                                 MultiButton::DrawingMode::IconOnly,
                                 Colours::orangered,
-                                fontaudio::Stop };
+                                fontaudio::Stop,
+                                "Stop" };
         // Mode when there is nothing to stop (stop disabled)
-        stopButtonInactiveInfo = MultiButton::Mode {
-            "Stop-Inactive",    "Nothing to stop.", [] {}, MultiButton::DrawingMode::IconOnly,
-            Colours::lightgrey, fontaudio::Stop
-        };
+        stopButtonInactiveInfo =
+            MultiButton::Mode {
+                "Stop-Inactive",    "Nothing to stop.", [] {}, MultiButton::DrawingMode::IconOnly,
+                Colours::lightgrey, fontaudio::Stop,    "Stop"
+            }
+                .asInactive();
         stopButton.addMode(stopButtonActiveInfo);
         stopButton.addMode(stopButtonInactiveInfo);
         addAndMakeVisible(stopButton);
@@ -341,8 +349,9 @@ private:
     MultiButton::Mode stopButtonActiveInfo;
     MultiButton::Mode stopButtonInactiveInfo;
 
-    ChevronButton minimizeButton { "Click to minimize the preview pane." };
+    ChevronButton minimizeButton { "Minimize preview pane", "Click to minimize the preview pane." };
     CloseButton closeButton {
+        "Close preview pane",
         "Click to close the preview pane. It can be shown again from the View menu."
     };
 

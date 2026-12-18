@@ -100,6 +100,9 @@ private:
 
     ApplicationCommandManager commandManager;
 
+    // Required for component tooltips to be displayed
+    TooltipWindow tooltipWindow { this, 700 };
+
     /* Callbacks */
 
     // Miscellaneous

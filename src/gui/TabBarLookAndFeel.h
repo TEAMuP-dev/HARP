@@ -52,6 +52,12 @@ public:
         g.setColour(isActive ? activeTextColour : inactiveTextColour);
 
         g.drawText(button.getButtonText(), textArea, Justification::centred, true);
+
+        if (button.hasKeyboardFocus(false))
+        {
+            g.setColour(activeTextColour);
+            g.drawRect(area.reduced(2), 2);
+        }
     }
 
     // Every tab is as wide as the next, however long its name
@@ -93,4 +99,25 @@ private:
     const Colour inactiveTextColour { Colour(0xffaeb0b4) };
     static constexpr int tabTextInset = 10;
     static constexpr int extraComponentMargin = 6;
+};
+
+/**
+ * A TabbedComponent whose tabs can be reached with the Tab key and opened with Return.
+ */
+class FocusableTabbedComponent : public TabbedComponent
+{
+public:
+    using TabbedComponent::TabbedComponent;
+
+protected:
+    TabBarButton* createTabButton(const String& tabName, int tabIndex) override
+    {
+        auto* button = TabbedComponent::createTabButton(tabName, tabIndex);
+
+        button->setWantsKeyboardFocus(true);
+        // A click should not move the focus, or leave a focus ring behind
+        button->setMouseClickGrabsKeyboardFocus(false);
+
+        return button;
+    }
 };

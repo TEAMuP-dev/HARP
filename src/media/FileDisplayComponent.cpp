@@ -10,13 +10,16 @@ FileDisplayComponent::FileDisplayComponent(String name, bool req, bool fromDAW, 
                                              [this] { saveFileCallback(); },
                                              MultiButton::DrawingMode::IconOnly,
                                              Colours::lightblue,
-                                             fontawesome::Save };
+                                             fontawesome::Save,
+                                             "Download" };
     downloadInactiveMode = MultiButton::Mode { "Download-Inactive",
                                                "No output file available.",
                                                [] {},
                                                MultiButton::DrawingMode::IconOnly,
                                                Colours::lightgrey,
-                                               fontawesome::Save };
+                                               fontawesome::Save,
+                                               "Download" }
+                               .asInactive();
     downloadButton.addMode(downloadActiveMode);
     downloadButton.addMode(downloadInactiveMode);
     downloadButton.setMode(downloadInactiveMode.displayLabel);

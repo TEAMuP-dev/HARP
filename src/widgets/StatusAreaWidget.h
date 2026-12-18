@@ -155,6 +155,8 @@ public:
         historyEditor.setColour(TextEditor::outlineColourId, Colours::transparentBlack);
         historyEditor.setColour(TextEditor::focusedOutlineColourId, Colours::transparentBlack);
 
+        historyEditor.setTitle("Status history");
+
         addAndMakeVisible(historyEditor);
 
         historyEditor.setText(sharedMessage->getHistoryText(), false);
@@ -190,6 +192,92 @@ private:
     TextEditor historyEditor;
 };
 
+/**
+ * Has screen readers speak new status messages, as an ARIA live region would on a web page.
+ * Nothing is spoken unless a screen reader is running.
+ */
+class StatusAnnouncer : ChangeListener
+{
+public:
+    StatusAnnouncer() { sharedMessage->addChangeListener(this); }
+
+    ~StatusAnnouncer() override { sharedMessage->removeChangeListener(this); }
+
+private:
+    // Called on the message thread, even for messages set by worker threads
+    void changeListenerCallback(ChangeBroadcaster* /*source*/) override
+    {
+        using Priority = AccessibilityHandler::AnnouncementPriority;
+
+        const StringArray messages = sharedMessage->takeUnreadMessages();
+
+        StringArray announcements;
+        auto priority = Priority::low;
+
+        for (int i = 0; i < messages.size(); ++i)
+        {
+            const String& message = messages[i];
+
+            // Progress is out of date once anything follows it, unlike a result or an error
+            if (isProgress(message))
+            {
+                if (i < messages.size() - 1)
+                    continue;
+            }
+            else
+            {
+                priority = Priority::medium;
+            }
+
+            // Without its own period, which would be doubled when joined below
+            announcements.add(toSpokenText(toAnnouncement(message)).trimCharactersAtEnd("."));
+        }
+
+        // Spoken together, since a separate announcement could cut off the one before it
+        if (! announcements.isEmpty())
+            AccessibilityHandler::postAnnouncement(announcements.joinIntoString(". "), priority);
+    }
+
+    static bool isProgress(const String& message)
+    {
+        const String state = message.upToFirstOccurrenceOf(" | ", false, false);
+
+        return message.startsWith("[status] ") || state == "QUERYING_CONTROLS"
+               || state == "PREPARING_REQUEST" || state == "PROCESSING" || state == "CANCELING";
+    }
+
+    static String toAnnouncement(const String& message)
+    {
+        // Errors are not high priority, which would talk over the error window that opens too
+        if (message.startsWith("[error] "))
+            return "Error: " + message.fromFirstOccurrenceOf("] ", false, false);
+
+        if (message.startsWith("[status] "))
+            return message.fromFirstOccurrenceOf("] ", false, false);
+
+        return message;
+    }
+
+    // Rewords model states such as "QUERYING_CONTROLS | name" so that they read naturally
+    static String toSpokenText(const String& text)
+    {
+        String result = text.replace(" | ", ", ");
+
+        const String firstWord = result.initialSectionContainingOnly("ABCDEFGHIJKLMNOPQRSTUVWXYZ_");
+        const String rest = result.substring(firstWord.length());
+
+        if (firstWord.length() > 1 && (rest.isEmpty() || rest.startsWithChar(',')))
+        {
+            const String words = firstWord.replaceCharacter('_', ' ').toLowerCase();
+            result = words.substring(0, 1).toUpperCase() + words.substring(1) + rest;
+        }
+
+        return result;
+    }
+
+    SharedResourcePointer<StatusMessage> sharedMessage;
+};
+
 class StatusAreaWidget : public Component
 {
 public:
@@ -215,4 +303,7 @@ private:
 
     InstructionsBox instructionsBox;
     StatusHistoryBox statusHistoryBox;
+
+    // Kept here so that messages are still spoken while the status area is hidden
+    StatusAnnouncer statusAnnouncer;
 };

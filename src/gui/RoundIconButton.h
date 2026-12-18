@@ -20,14 +20,20 @@ using namespace juce;
 class RoundIconButton : public Button
 {
 public:
-    explicit RoundIconButton(const String& instructionsText)
-        : Button("RoundIcon"), instructions(instructionsText)
+    // The name is what screen readers call the button, which has no visible text
+    RoundIconButton(const String& buttonName, const String& instructionsText)
+        : Button(buttonName), instructions(instructionsText)
     {
+        setTitle(buttonName);
+        setDescription(instructions);
+        // A click should not move the focus here, or leave a focus ring behind
+        setMouseClickGrabsKeyboardFocus(false);
     }
 
     void setInstructions(const String& newInstructions)
     {
         instructions = newInstructions;
+        setDescription(instructions);
 
         if (isMouseOver())
             instructionsMessage->setMessage(instructions);
@@ -48,6 +54,12 @@ public:
 
         g.setColour(isHighlighted ? Colours::white : Colours::lightgrey);
         drawIcon(g, bounds.reduced(bounds.getWidth() * 0.32f));
+
+        if (hasKeyboardFocus(false))
+        {
+            g.setColour(Colours::white);
+            g.drawEllipse(bounds, 1.5f);
+        }
     }
 
     void mouseEnter(const MouseEvent& e) override

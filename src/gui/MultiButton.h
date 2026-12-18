@@ -18,7 +18,8 @@
  *         [this] { play(); },
  *         MultiButton::DrawingMode::IconOnly,
  *         Colours::limegreen,
- *         fontawesome::Play
+ *         fontawesome::Play,
+ *         "Play"
  *     };
  *     stopButtonInfo = MultiButton::Mode {
  *         "Stop",
@@ -26,7 +27,8 @@
  *         [this] { stop(); },
  *         MultiButton::DrawingMode::IconOnly,
  *         Colours::orangered,
- *         fontawesome::FontAwesome_Stop
+ *         fontawesome::FontAwesome_Stop,
+ *         "Stop"
  *     };
  *     playStopButton.addMode(playButtonInfo);
  *     playStopButton.addMode(stopButtonInfo);
@@ -79,6 +81,19 @@ public:
         fontawesome::IconName awesomeIcon {};
         fontaudio::IconName audioIcon {};
 
+        // Human-readable name announced by screen readers (display label is used if empty)
+        String accessibleName;
+
+        // Whether the button is disabled while in this mode
+        bool isInactive = false;
+
+        Mode asInactive() const
+        {
+            Mode mode = *this;
+            mode.isInactive = true;
+            return mode;
+        }
+
         // Full text-only constructor
         Mode(const String& lbl, const String& ins, std::function<void()> cb, DrawingMode dm)
             : displayLabel(lbl), instructions(ins), callback(cb), drawingMode(dm)
@@ -92,10 +107,12 @@ public:
              std::function<void()> cb,
              DrawingMode dm,
              Colour clr,
-             IconT icon)
+             IconT icon,
+             const String& name)
             : Mode(lbl, ins, cb, dm)
         {
             iconColor = clr;
+            accessibleName = name;
 
             if constexpr (std::is_same_v<IconT, fontawesome::IconName>)
             {
@@ -132,6 +149,15 @@ public:
     void addMode(const Mode& mode);
     void setMode(const String& modeKey);
 
+    // Describes the button to screen readers in every mode, in place of the mode's instructions
+    void setFixedDescription(const String& description);
+
+    // Added to the name in every mode, to tell apart buttons that would otherwise sound alike
+    void setNameContext(const String& context);
+
+    void focusGained(FocusChangeType cause) override;
+    void focusLost(FocusChangeType cause) override;
+
     void mouseEnter(const MouseEvent& event) override;
     void mouseExit(const MouseEvent& event) override;
 
@@ -141,6 +167,7 @@ public:
 
 private:
     void updateInstructions();
+    void updateTitle();
 
     std::shared_ptr<fontawesome::IconHelper> fontawesomeHelper;
     std::shared_ptr<fontaudio::IconHelper> fontaudioHelper;
@@ -148,6 +175,12 @@ private:
     std::unordered_map<String, Mode> modes;
 
     String currentModeKey;
+
+    String fixedDescription;
+    String nameContext;
+
+    // Only buttons with an inactive mode have their enablement controlled by the mode
+    bool hasInactiveMode = false;
 
     SharedResourcePointer<InstructionsMessage> instructionsMessage;
 };

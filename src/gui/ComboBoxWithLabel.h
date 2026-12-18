@@ -18,6 +18,8 @@ public:
         label.setText(labelText, dontSendNotification);
         label.setJustificationType(Justification::centred);
 
+        comboBox.setTitle(labelText);
+
         addAndMakeVisible(label);
         addAndMakeVisible(comboBox);
     }

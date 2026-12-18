@@ -242,7 +242,19 @@ MediaDisplayComponent::MediaDisplayComponent(String name, bool req, bool fromDAW
 
     if (isThumbnailTrack())
     {
+        setTitle(trackName);
+        setWantsKeyboardFocus(true);
+        // A click selects the track without leaving a focus ring behind
+        setMouseClickGrabsKeyboardFocus(false);
+
         trackNameLabel.setEditable(false, true, false);
+        trackNameLabel.onEditorShow = [this]
+        {
+            if (auto* editor = trackNameLabel.getCurrentTextEditor())
+            {
+                editor->setTitle("Track name");
+            }
+        };
         trackNameLabel.onTextChange = [this]
         {
             const String newName = trackNameLabel.getText().trim();
@@ -299,37 +311,48 @@ void MediaDisplayComponent::initializeButtons()
     chooseFileButton.setComponentID(TutorialTargets::trackFolderButton);
 
     // Mode when a playable file is loaded
-    playButtonActiveInfo =
-        MultiButton::Mode { "Play-Active",       "Click to start playback.",
-                            [this] { start(); }, MultiButton::DrawingMode::IconOnly,
-                            Colours::limegreen,  fontaudio::Play };
+    playButtonActiveInfo = MultiButton::Mode { "Play-Active",
+                                               "Click to start playback.",
+                                               [this] { start(); },
+                                               MultiButton::DrawingMode::IconOnly,
+                                               Colours::limegreen,
+                                               fontaudio::Play,
+                                               "Play" };
     // Mode when there is nothing to play
-    playButtonInactiveInfo = MultiButton::Mode {
-        "Play-Inactive",    "Nothing to play.", [] {}, MultiButton::DrawingMode::IconOnly,
-        Colours::lightgrey, fontaudio::Play
-    };
+    playButtonInactiveInfo =
+        MultiButton::Mode {
+            "Play-Inactive",    "Nothing to play.", [] {}, MultiButton::DrawingMode::IconOnly,
+            Colours::lightgrey, fontaudio::Play,    "Play"
+        }
+            .asInactive();
     // Mode during playback, which keeps the playback position for resuming
     pauseButtonInfo = MultiButton::Mode { "Pause",
                                           "Click to pause playback.",
                                           [this] { pause(); },
                                           MultiButton::DrawingMode::IconOnly,
                                           Colours::yellow,
-                                          fontaudio::Pause };
+                                          fontaudio::Pause,
+                                          "Pause" };
     playPauseButton.addMode(playButtonActiveInfo);
     playPauseButton.addMode(playButtonInactiveInfo);
     playPauseButton.addMode(pauseButtonInfo);
     headerComponent.addAndMakeVisible(playPauseButton);
 
     // Mode while playing or paused
-    stopButtonActiveInfo =
-        MultiButton::Mode { "Stop-Active",      "Click to stop playback and return to the start.",
-                            [this] { stop(); }, MultiButton::DrawingMode::IconOnly,
-                            Colours::orangered, fontaudio::Stop };
+    stopButtonActiveInfo = MultiButton::Mode { "Stop-Active",
+                                               "Click to stop playback and return to the start.",
+                                               [this] { stop(); },
+                                               MultiButton::DrawingMode::IconOnly,
+                                               Colours::orangered,
+                                               fontaudio::Stop,
+                                               "Stop" };
     // Mode when there is nothing to stop
-    stopButtonInactiveInfo = MultiButton::Mode {
-        "Stop-Inactive",    "Nothing to stop.", [] {}, MultiButton::DrawingMode::IconOnly,
-        Colours::lightgrey, fontaudio::Stop
-    };
+    stopButtonInactiveInfo =
+        MultiButton::Mode {
+            "Stop-Inactive",    "Nothing to stop.", [] {}, MultiButton::DrawingMode::IconOnly,
+            Colours::lightgrey, fontaudio::Stop,    "Stop"
+        }
+            .asInactive();
     stopButton.addMode(stopButtonActiveInfo);
     stopButton.addMode(stopButtonInactiveInfo);
     headerComponent.addAndMakeVisible(stopButton);
@@ -339,13 +362,16 @@ void MediaDisplayComponent::initializeButtons()
                                                      [this] { chooseFileCallback(); },
                                                      MultiButton::DrawingMode::IconOnly,
                                                      Colours::lightblue,
-                                                     fontawesome::Folder };
+                                                     fontawesome::Folder,
+                                                     "Choose file" };
     chooseFileButtonInactiveInfo = MultiButton::Mode { "ChooseFile-Inactive",
                                                        "Cannot choose file while processing.",
                                                        [] {},
                                                        MultiButton::DrawingMode::IconOnly,
                                                        Colours::lightgrey,
-                                                       fontawesome::Folder };
+                                                       fontawesome::Folder,
+                                                       "Choose file" }
+                                       .asInactive();
     chooseFileButton.addMode(chooseFileButtonActiveInfo);
     chooseFileButton.addMode(chooseFileButtonInactiveInfo);
     headerComponent.addAndMakeVisible(chooseFileButton);
@@ -356,12 +382,15 @@ void MediaDisplayComponent::initializeButtons()
                                                    [this] { saveFileCallback(); },
                                                    MultiButton::DrawingMode::IconOnly,
                                                    Colours::lightblue,
-                                                   fontawesome::Save };
+                                                   fontawesome::Save,
+                                                   "Save" };
     // Mode when there is nothing to save
-    saveFileButtonInactiveInfo = MultiButton::Mode {
-        "Save-Inactive",    "Nothing to save.", [] {}, MultiButton::DrawingMode::IconOnly,
-        Colours::lightgrey, fontawesome::Save
-    };
+    saveFileButtonInactiveInfo =
+        MultiButton::Mode {
+            "Save-Inactive",    "Nothing to save.", [] {}, MultiButton::DrawingMode::IconOnly,
+            Colours::lightgrey, fontawesome::Save,  "Save"
+        }
+            .asInactive();
     saveFileButton.addMode(saveFileButtonActiveInfo);
     saveFileButton.addMode(saveFileButtonInactiveInfo);
     headerComponent.addAndMakeVisible(saveFileButton);
@@ -372,12 +401,15 @@ void MediaDisplayComponent::initializeButtons()
                                                    [this] { copyFileCallback(); },
                                                    MultiButton::DrawingMode::IconOnly,
                                                    Colours::lightblue,
-                                                   fontawesome::Copy };
+                                                   fontawesome::Copy,
+                                                   "Copy" };
     // Mode when there is nothing to copy
-    copyFileButtonInactiveInfo = MultiButton::Mode {
-        "Copy-Inactive",    "Nothing to copy.", [] {}, MultiButton::DrawingMode::IconOnly,
-        Colours::lightgrey, fontawesome::Copy
-    };
+    copyFileButtonInactiveInfo =
+        MultiButton::Mode {
+            "Copy-Inactive",    "Nothing to copy.", [] {}, MultiButton::DrawingMode::IconOnly,
+            Colours::lightgrey, fontawesome::Copy,  "Copy"
+        }
+            .asInactive();
     copyFileButton.addMode(copyFileButtonActiveInfo);
     copyFileButton.addMode(copyFileButtonInactiveInfo);
     headerComponent.addAndMakeVisible(copyFileButton);
@@ -443,6 +475,105 @@ void MediaDisplayComponent::paintOverChildren(Graphics& g)
         g.setColour(ModelStyle::accent.withAlpha(0.8f));
         g.drawRect(getLocalBounds(), 2);
     }
+
+    // Inside the selection outline, so that both can be seen at once
+    if (isThumbnailTrack() && showFocusRing)
+    {
+        g.setColour(Colours::white);
+        g.drawRect(getLocalBounds().reduced(3), 1);
+    }
+}
+
+bool MediaDisplayComponent::keyPressed(const KeyPress& key)
+{
+    const bool isSelectKey = key == KeyPress::returnKey || key == KeyPress::spaceKey;
+
+    if (! isThumbnailTrack() || ! isSelectKey || ! hasKeyboardFocus(false))
+        return false;
+
+    // As for a click, there is nothing to select until a file is loaded
+    if (isFileLoaded())
+        selectTrack();
+
+    return true;
+}
+
+void MediaDisplayComponent::focusGained(FocusChangeType cause)
+{
+    if (! isThumbnailTrack())
+        return;
+
+    showFocusRing = cause != focusChangedByMouseClick;
+    repaint();
+
+    // The clipboard does not follow the focus on its own
+    if (auto* viewport = findParentComponentOfClass<Viewport>())
+    {
+        if (auto* content = viewport->getViewedComponent())
+        {
+            const auto area = content->getLocalArea(this, getLocalBounds());
+            const auto visible = viewport->getViewArea();
+
+            if (area.getY() < visible.getY())
+                viewport->setViewPosition(visible.getX(), area.getY());
+            else if (area.getBottom() > visible.getBottom())
+                viewport->setViewPosition(visible.getX(), area.getBottom() - visible.getHeight());
+        }
+    }
+
+    if (instructionsMessage != nullptr)
+        instructionsMessage->setMessage(
+            "Press Return or Space to select this file and play it in the preview pane.\n"
+            "Press Up or Down to move between files.");
+}
+
+void MediaDisplayComponent::focusLost(FocusChangeType /*cause*/)
+{
+    if (! isThumbnailTrack())
+        return;
+
+    showFocusRing = false;
+    repaint();
+
+    if (instructionsMessage != nullptr)
+        instructionsMessage->clearMessage();
+}
+
+std::unique_ptr<AccessibilityHandler> MediaDisplayComponent::createAccessibilityHandler()
+{
+    if (! isThumbnailTrack())
+        return Component::createAccessibilityHandler();
+
+    // Announced as a row of a list, which is either selected or not
+    class TrackAccessibilityHandler : public AccessibilityHandler
+    {
+    public:
+        explicit TrackAccessibilityHandler(MediaDisplayComponent& trackToWrap)
+            : AccessibilityHandler(
+                  trackToWrap,
+                  AccessibilityRole::listItem,
+                  AccessibilityActions().addAction(AccessibilityActionType::press,
+                                                   [&trackToWrap]
+                                                   {
+                                                       if (trackToWrap.isFileLoaded())
+                                                           trackToWrap.selectTrack();
+                                                   })),
+              track(trackToWrap)
+        {
+        }
+
+        AccessibleState getCurrentState() const override
+        {
+            auto state = AccessibilityHandler::getCurrentState().withSelectable();
+
+            return track.isCurrentlySelected() ? state.withSelected() : state;
+        }
+
+    private:
+        MediaDisplayComponent& track;
+    };
+
+    return std::make_unique<TrackAccessibilityHandler>(*this);
 }
 
 void MediaDisplayComponent::resized()
@@ -721,6 +852,9 @@ void MediaDisplayComponent::timerCallback()
 void MediaDisplayComponent::setTrackName(String name)
 {
     trackName = name;
+
+    if (isThumbnailTrack())
+        setTitle(trackName);
 
     trackNameLabel.setText(trackName, dontSendNotification);
 }

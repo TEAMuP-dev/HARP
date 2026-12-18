@@ -124,6 +124,13 @@ public:
 private:
     int getNumRows() override { return loginPages.getNumPages(); }
 
+    // What screen readers call each row of the sidebar, which is otherwise only painted
+    String getNameForRow(int rowNumber) override
+    {
+        return isPositiveAndBelow(rowNumber, getNumRows()) ? loginPages.getNameForIndex(rowNumber)
+                                                           : String();
+    }
+
     void paintListBoxItem(int rowNumber,
                           Graphics& g,
                           int width,

@@ -23,6 +23,7 @@ public:
         textBox.setCaretVisible(true);
         textBox.setScrollbarsShown(true);
         textBox.setWantsKeyboardFocus(true);
+        textBox.setTitle(labelText);
 
         /*
           Without this the parent takes the focus

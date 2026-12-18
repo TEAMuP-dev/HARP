@@ -64,6 +64,13 @@ struct StatusMessage : SharedMessage
                 {
                     history.remove(0);
                 }
+
+                unread.add(m);
+
+                while (unread.size() > maxHistoryEntries)
+                {
+                    unread.remove(0);
+                }
             }
         }
 
@@ -76,6 +83,7 @@ struct StatusMessage : SharedMessage
             const ScopedLock lock(messageLock);
             message.clear();
             history.clear();
+            unread.clear();
         }
 
         sendChangeMessage();
@@ -87,8 +95,21 @@ struct StatusMessage : SharedMessage
         return history.joinIntoString("\n");
     }
 
+    /* Returns the messages added since the last call, oldest first. Change messages are
+       coalesced, so a listener cannot rely on getMessage() to see each one. */
+    StringArray takeUnreadMessages()
+    {
+        const ScopedLock lock(messageLock);
+
+        StringArray taken;
+        taken.swapWith(unread);
+
+        return taken;
+    }
+
 private:
     StringArray history;
+    StringArray unread;
 };
 
 struct InstructionsMessage : SharedMessage

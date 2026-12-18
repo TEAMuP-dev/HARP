@@ -6,6 +6,9 @@ MultiButton::MultiButton(const String& buttonName) : TextButton(buttonName)
 
     setToggleState(false, dontSendNotification);
 
+    // Make sure the button can be reached with the keyboard
+    setWantsKeyboardFocus(true);
+
     fontawesomeHelper = std::make_shared<fontawesome::IconHelper>();
     fontaudioHelper = std::make_shared<fontaudio::IconHelper>();
 }
@@ -76,6 +79,36 @@ void MultiButton::paintButton(Graphics& g,
             fontaudioHelper->drawCenterdAt(g, icon, getLocalBounds(), 1.0f);
         }
     }
+
+    // Visible keyboard focus indicator (the custom painting above bypasses the default one)
+    if (hasKeyboardFocus(false) && isEnabled())
+    {
+        g.setColour(findColour(TextButton::textColourOnId).contrasting(1.0f));
+        g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(1.5f), 4.0f, 2.0f);
+        g.setColour(findColour(TextButton::textColourOnId));
+        g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(3.5f), 3.0f, 1.0f);
+    }
+}
+
+void MultiButton::focusGained(FocusChangeType cause)
+{
+    TextButton::focusGained(cause);
+
+    // Keyboard users never trigger mouseEnter, so show the instructions on focus too
+    updateInstructions();
+    repaint();
+}
+
+void MultiButton::focusLost(FocusChangeType cause)
+{
+    TextButton::focusLost(cause);
+
+    if (instructionsMessage != nullptr && ! isMouseOver())
+    {
+        instructionsMessage->clearMessage();
+    }
+
+    repaint();
 }
 
 void MultiButton::resized()
@@ -99,6 +132,8 @@ void MultiButton::addMode(const Mode& mode)
 
     // Add new mode to dictionary
     modes[mode.displayLabel] = mode;
+
+    hasInactiveMode = hasInactiveMode || mode.isInactive;
 }
 
 void MultiButton::setMode(const String& modeKey)
@@ -109,15 +144,51 @@ void MultiButton::setMode(const String& modeKey)
 
         setButtonText(modes[currentModeKey].displayLabel);
 
+        // Expose mode to assistive technology (essential for icon-only buttons)
+        updateTitle();
+        setDescription(fixedDescription.isNotEmpty() ? fixedDescription
+                                                     : modes[currentModeKey].instructions);
+        setHelpText(modes[currentModeKey].instructions);
+        setTooltip(modes[currentModeKey].instructions);
+
         onClick = modes[currentModeKey].callback;
 
-        if (isMouseOver())
+        if (hasInactiveMode)
+        {
+            setEnabled(! modes[currentModeKey].isInactive);
+        }
+
+        if (isMouseOver() || hasKeyboardFocus(false))
         {
             updateInstructions();
         }
 
         repaint();
     }
+}
+
+void MultiButton::setFixedDescription(const String& description)
+{
+    fixedDescription = description;
+
+    // Applied here too, since the current mode may not be set again
+    setDescription(fixedDescription.isNotEmpty() ? fixedDescription
+                                                 : modes[currentModeKey].instructions);
+}
+
+void MultiButton::setNameContext(const String& context)
+{
+    nameContext = context;
+
+    updateTitle();
+}
+
+void MultiButton::updateTitle()
+{
+    const auto& mode = modes[currentModeKey];
+    const String name = mode.accessibleName.isNotEmpty() ? mode.accessibleName : mode.displayLabel;
+
+    setTitle(nameContext.isNotEmpty() ? name + ", " + nameContext : name);
 }
 
 void MultiButton::updateInstructions()

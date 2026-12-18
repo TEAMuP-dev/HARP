@@ -655,6 +655,30 @@ private:
         return -1;
     }
 
+    // Up and Down move the focus between clipboard tracks, which pass these keys up
+    bool keyPressed(const KeyPress& key) override
+    {
+        const bool isUp = key == KeyPress::upKey;
+
+        if (! isThumbnailWidget() || (! isUp && key != KeyPress::downKey))
+            return false;
+
+        auto* focused = Component::getCurrentlyFocusedComponent();
+
+        for (int i = 0; i < (int) mediaDisplays.size(); ++i)
+        {
+            if (mediaDisplays[(size_t) i].get() == focused)
+            {
+                const int next = jlimit(0, (int) mediaDisplays.size() - 1, i + (isUp ? -1 : 1));
+                mediaDisplays[(size_t) next]->grabKeyboardFocus();
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     void mouseDown(const MouseEvent& e) override
     {
         if (! isThumbnailWidget())
