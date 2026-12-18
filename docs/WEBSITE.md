@@ -72,6 +72,12 @@ pnpm run docs:dev        # Serves the site at http://localhost:5173, reloading o
   the visitor highlighted, and a button for the demo files beneath them. The site holds no copy of
   the packages or of the demo files, whose contents and sources `docs/DEMO_FILES.md` lists.
 
+- **The model showcase** on the home page is the `ModelShowcase` component of the theme. It lists
+  the Spaces that HARP's Home tab takes from Hugging Face, as fetched when the site is built and
+  again in the browser of each visitor. `website/.vitepress/theme/spaces.mjs` holds the query and
+  the filter, which mirror `src/utils/ModelCatalog.h`, so change them together. The models of
+  Stability AI are built into HARP, and are not listed.
+
 ### Screenshots
 
 - **Images** go in `website/public/images/`, served at `/images/<name>.png`. The README links the
