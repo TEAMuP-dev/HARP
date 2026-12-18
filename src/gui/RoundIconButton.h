@@ -52,6 +52,12 @@ public:
 
         g.setColour(isHighlighted ? Colours::white : Colours::lightgrey);
         drawIcon(g, bounds.reduced(bounds.getWidth() * 0.32f));
+
+        if (hasKeyboardFocus(false))
+        {
+            g.setColour(Colours::white);
+            g.drawEllipse(bounds, 1.5f);
+        }
     }
 
     void mouseEnter(const MouseEvent& e) override

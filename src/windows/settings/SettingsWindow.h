@@ -65,7 +65,7 @@ private:
     // Declared before the tabs, which it has to outlive
     TabBarLookAndFeel tabsLookAndFeel;
 
-    TabbedComponent tabComponent;
+    FocusableTabbedComponent tabComponent;
 
     // Owned by the TabbedComponent, held here only to address it
     LoginTab* apiKeysTab = nullptr;

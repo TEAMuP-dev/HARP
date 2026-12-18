@@ -11,6 +11,8 @@ enum CommandIDs
     viewStatusArea = 0x2000,
     viewMediaClipboard = 0x2001,
     viewPreviewPane = 0x2002,
+    nextTab = 0x2003,
+    previousTab = 0x2004,
 
     // Help
     about = 0x3000,
@@ -59,6 +61,9 @@ PopupMenu MainComponent::getMenuForIndex([[maybe_unused]] int menuIndex, const S
         menu.addCommandItem(&commandManager, CommandIDs::viewStatusArea);
         menu.addCommandItem(&commandManager, CommandIDs::viewMediaClipboard);
         menu.addCommandItem(&commandManager, CommandIDs::viewPreviewPane);
+        menu.addSeparator();
+        menu.addCommandItem(&commandManager, CommandIDs::nextTab);
+        menu.addCommandItem(&commandManager, CommandIDs::previousTab);
     }
     else if (menuName == "Help")
     {
@@ -119,7 +124,9 @@ void MainComponent::getAllCommands(Array<CommandID>& commands)
 
     const CommandID viewIDs[] = { CommandIDs::viewStatusArea,
                                   CommandIDs::viewMediaClipboard,
-                                  CommandIDs::viewPreviewPane };
+                                  CommandIDs::viewPreviewPane,
+                                  CommandIDs::nextTab,
+                                  CommandIDs::previousTab };
 
     commands.addArray(viewIDs, numElementsInArray(viewIDs));
 
@@ -175,6 +182,17 @@ void MainComponent::getCommandInfo(CommandID commandID, ApplicationCommandInfo& 
             // The pane is part of the media clipboard, so has nowhere to show without it
             result.setActive(showMediaClipboard);
 
+            break;
+
+        case CommandIDs::nextTab:
+            result.setInfo("Next Tab", "Shows the next tab", "View", 0);
+            result.addDefaultKeypress(KeyPress::tabKey, ModifierKeys::ctrlModifier);
+            break;
+
+        case CommandIDs::previousTab:
+            result.setInfo("Previous Tab", "Shows the previous tab", "View", 0);
+            result.addDefaultKeypress(KeyPress::tabKey,
+                                      ModifierKeys::ctrlModifier | ModifierKeys::shiftModifier);
             break;
 
         /* --Help-- */
@@ -237,6 +255,16 @@ bool MainComponent::perform(const InvocationInfo& info)
             DBG_AND_LOG("MainComponent::perform: \"viewPreviewPane\" command invoked.");
             viewPreviewPaneCallback();
 
+            break;
+
+        case CommandIDs::nextTab:
+            DBG_AND_LOG("MainComponent::perform: \"nextTab\" command invoked.");
+            modelTabs.showAdjacentTab(1);
+            break;
+
+        case CommandIDs::previousTab:
+            DBG_AND_LOG("MainComponent::perform: \"previousTab\" command invoked.");
+            modelTabs.showAdjacentTab(-1);
             break;
 
         /* --Help-- */

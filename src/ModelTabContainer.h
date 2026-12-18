@@ -136,10 +136,12 @@ private:
     ModelTab& modelTab;
 };
 
-class ModelTabContainer : public TabbedComponent, private ChangeListener, public ChangeBroadcaster
+class ModelTabContainer : public FocusableTabbedComponent,
+                          private ChangeListener,
+                          public ChangeBroadcaster
 {
 public:
-    ModelTabContainer() : TabbedComponent(TabbedButtonBar::TabsAtTop)
+    ModelTabContainer() : FocusableTabbedComponent(TabbedButtonBar::TabsAtTop)
     {
         getTabbedButtonBar().setLookAndFeel(&tabsLookAndFeel);
 
@@ -299,6 +301,21 @@ public:
     {
         if (auto* page = getCurrentModelTabPage())
             page->layOutTab();
+    }
+
+    // Moves to the next tab, or the previous one for -1, wrapping at either end
+    void showAdjacentTab(int offset)
+    {
+        const int numTabs = getNumTabs();
+
+        if (numTabs < 2)
+            return;
+
+        setCurrentTabIndex((getCurrentTabIndex() + offset + numTabs) % numTabs);
+
+        // Focus would otherwise be left in the page just hidden
+        if (auto* tabButton = getTabbedButtonBar().getTabButton(getCurrentTabIndex()))
+            tabButton->grabKeyboardFocus();
     }
 
     void currentTabChanged(int newCurrentTabIndex, const String& newCurrentTabName) override
