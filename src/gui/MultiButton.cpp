@@ -158,7 +158,7 @@ void MultiButton::setMode(const String& modeKey)
             setEnabled(! modes[currentModeKey].isInactive);
         }
 
-        if (isMouseOver())
+        if (isMouseOver() || hasKeyboardFocus(false))
         {
             updateInstructions();
         }
