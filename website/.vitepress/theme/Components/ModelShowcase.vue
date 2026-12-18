@@ -25,7 +25,7 @@ onMounted(async () => {
 
   try {
     const current = await fetchModels()
-    if (current.length) models.value = current
+    models.value = current
   } catch {
     // The list from when the site was built stays
   }
