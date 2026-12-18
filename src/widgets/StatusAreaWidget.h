@@ -207,29 +207,55 @@ private:
     // Called on the message thread, even for messages set by worker threads
     void changeListenerCallback(ChangeBroadcaster* /*source*/) override
     {
-        const String message = sharedMessage->getMessage();
-
-        if (message.isEmpty())
-            return;
-
         using Priority = AccessibilityHandler::AnnouncementPriority;
 
-        String announcement = message;
-        auto priority = Priority::medium;
+        const StringArray messages = sharedMessage->takeUnreadMessages();
 
+        StringArray announcements;
+        auto priority = Priority::low;
+
+        for (int i = 0; i < messages.size(); ++i)
+        {
+            const String& message = messages[i];
+
+            // Progress is out of date once anything follows it, unlike a result or an error
+            if (isProgress(message))
+            {
+                if (i < messages.size() - 1)
+                    continue;
+            }
+            else
+            {
+                priority = Priority::medium;
+            }
+
+            // Without its own period, which would be doubled when joined below
+            announcements.add(toSpokenText(toAnnouncement(message)).trimCharactersAtEnd("."));
+        }
+
+        // Spoken together, since a separate announcement could cut off the one before it
+        if (! announcements.isEmpty())
+            AccessibilityHandler::postAnnouncement(announcements.joinIntoString(". "), priority);
+    }
+
+    static bool isProgress(const String& message)
+    {
+        const String state = message.upToFirstOccurrenceOf(" | ", false, false);
+
+        return message.startsWith("[status] ") || state == "QUERYING_CONTROLS"
+               || state == "PREPARING_REQUEST" || state == "PROCESSING" || state == "CANCELING";
+    }
+
+    static String toAnnouncement(const String& message)
+    {
+        // Errors are not high priority, which would talk over the error window that opens too
         if (message.startsWith("[error] "))
-        {
-            // Not high priority, which would talk over the error window that opens too
-            announcement = "Error: " + message.fromFirstOccurrenceOf("] ", false, false);
-        }
-        else if (message.startsWith("[status] "))
-        {
-            // Progress events can be frequent
-            announcement = message.fromFirstOccurrenceOf("] ", false, false);
-            priority = Priority::low;
-        }
+            return "Error: " + message.fromFirstOccurrenceOf("] ", false, false);
 
-        AccessibilityHandler::postAnnouncement(toSpokenText(announcement), priority);
+        if (message.startsWith("[status] "))
+            return message.fromFirstOccurrenceOf("] ", false, false);
+
+        return message;
     }
 
     // Rewords model states such as "QUERYING_CONTROLS | name" so that they read naturally
