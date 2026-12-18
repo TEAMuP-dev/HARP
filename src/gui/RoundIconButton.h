@@ -20,14 +20,18 @@ using namespace juce;
 class RoundIconButton : public Button
 {
 public:
-    explicit RoundIconButton(const String& instructionsText)
-        : Button("RoundIcon"), instructions(instructionsText)
+    // The name is what screen readers call the button, which has no visible text
+    RoundIconButton(const String& buttonName, const String& instructionsText)
+        : Button(buttonName), instructions(instructionsText)
     {
+        setTitle(buttonName);
+        setDescription(instructions);
     }
 
     void setInstructions(const String& newInstructions)
     {
         instructions = newInstructions;
+        setDescription(instructions);
 
         if (isMouseOver())
             instructionsMessage->setMessage(instructions);

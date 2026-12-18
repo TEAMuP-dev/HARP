@@ -243,6 +243,13 @@ MediaDisplayComponent::MediaDisplayComponent(String name, bool req, bool fromDAW
     if (isThumbnailTrack())
     {
         trackNameLabel.setEditable(false, true, false);
+        trackNameLabel.onEditorShow = [this]
+        {
+            if (auto* editor = trackNameLabel.getCurrentTextEditor())
+            {
+                editor->setTitle("Track name");
+            }
+        };
         trackNameLabel.onTextChange = [this]
         {
             const String newName = trackNameLabel.getText().trim();

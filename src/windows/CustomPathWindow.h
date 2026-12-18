@@ -25,6 +25,7 @@ public:
     explicit CustomPathComponent(std::function<void(String)> onLoad)
         : onLoadCallback(std::move(onLoad))
     {
+        pathEditor.setTitle("Model path");
         pathEditor.setMultiLine(false);
         pathEditor.setReturnKeyStartsNewLine(false);
         pathEditor.onTextChange = [this]

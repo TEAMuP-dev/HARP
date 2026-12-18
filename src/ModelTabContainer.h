@@ -386,7 +386,8 @@ private:
 
     void addCloseButton(ModelTab& tab, int tabIndex)
     {
-        auto* closeButton = new CloseButton("Click to close this model tab.");
+        auto* closeButton = new CloseButton("Close " + getTabNames()[tabIndex] + " tab",
+                                            "Click to close this model tab.");
         closeButton->setSize(18, 18);
         closeButton->onClick = [this, safeTab = SafePointer<ModelTab>(&tab)]
         {
@@ -453,7 +454,14 @@ private:
             const String modelName = String(tab->getModel()->getMetadata().name).trim();
 
             if (index >= 0 && modelName.isNotEmpty() && getTabNames()[index] != modelName)
+            {
                 setTabName(index, modelName);
+
+                // The close button is named after its tab, so it has to follow
+                if (auto* tabButton = getTabbedButtonBar().getTabButton(index))
+                    if (auto* closeButton = tabButton->getExtraComponent())
+                        closeButton->setTitle("Close " + modelName + " tab");
+            }
         }
 
         // What the tab has to show changed, and so how far its page has to scroll

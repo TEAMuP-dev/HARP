@@ -68,6 +68,7 @@ public:
         minimized = shouldBeMinimized;
 
         minimizeButton.setPointingUp(minimized);
+        minimizeButton.setTitle(minimized ? "Restore preview pane" : "Minimize preview pane");
         minimizeButton.setInstructions(minimized ? "Click to restore the preview pane."
                                                  : "Click to minimize the preview pane.");
         resized();
@@ -348,8 +349,9 @@ private:
     MultiButton::Mode stopButtonActiveInfo;
     MultiButton::Mode stopButtonInactiveInfo;
 
-    ChevronButton minimizeButton { "Click to minimize the preview pane." };
+    ChevronButton minimizeButton { "Minimize preview pane", "Click to minimize the preview pane." };
     CloseButton closeButton {
+        "Close preview pane",
         "Click to close the preview pane. It can be shown again from the View menu."
     };
 

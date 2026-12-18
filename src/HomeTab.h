@@ -47,8 +47,8 @@ public:
         // Only a custom path can be removed, since every other entry comes from the catalog
         if (entry.isCustom)
         {
-            removeButton =
-                std::make_unique<CloseButton>("Click to remove " + entry.path + " from the list.");
+            removeButton = std::make_unique<CloseButton>(
+                "Remove " + entry.name, "Click to remove " + entry.path + " from the list.");
             removeButton->onClick = [this]
             {
                 // Deferred, since removing the path deletes this card along with its button
@@ -599,6 +599,7 @@ public:
         addAndMakeVisible(customPathButton);
 
         searchEditor.setTextToShowWhenEmpty("Search by name, task, tag, or path...", Colours::grey);
+        searchEditor.setTitle("Search models");
         searchEditor.setMultiLine(false);
         searchEditor.setReturnKeyStartsNewLine(false);
         searchEditor.onTextChange = [this] { applyFilter(); };

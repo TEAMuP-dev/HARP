@@ -18,6 +18,7 @@ ProviderPage::ProviderPage(Provider p) : provider(p)
     addAndMakeVisible(titleLabel);
     addAndMakeVisible(getTokenLink);
 
+    tokenEditor.setTitle(getDisplayName() + " API key");
     tokenEditor.setTextToShowWhenEmpty("Enter API key here", Colours::grey);
     tokenEditor.setReturnKeyStartsNewLine(false);
     tokenEditor.setSelectAllWhenFocused(true);

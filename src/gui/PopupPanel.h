@@ -199,7 +199,7 @@ private:
     const int contentWidth;
     const int contentHeight;
 
-    CloseButton closeButton { "Click to close this popup." };
+    CloseButton closeButton { "Close popup", "Click to close this popup." };
 
     // Whatever had the keyboard before the popup took it
     SafePointer<Component> previousFocus;
