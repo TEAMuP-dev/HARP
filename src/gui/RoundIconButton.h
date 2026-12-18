@@ -26,6 +26,8 @@ public:
     {
         setTitle(buttonName);
         setDescription(instructions);
+        // A click should not move the focus here, or leave a focus ring behind
+        setMouseClickGrabsKeyboardFocus(false);
     }
 
     void setInstructions(const String& newInstructions)
