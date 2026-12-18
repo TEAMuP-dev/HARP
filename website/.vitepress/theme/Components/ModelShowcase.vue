@@ -51,7 +51,7 @@ function resetScroll(event) {
       </button>
     </div>
 
-    <a class="skip" href="#after-showcase">Skip the list of models</a>
+    <a class="skip vp-raw" href="#after-showcase">Skip the list of models</a>
 
     <div class="rows" :class="{ moving, paused }">
       <div v-for="(row, index) in rows" :key="index" class="row" @focusin="revealCard" @focusout="resetScroll">
