@@ -52,16 +52,19 @@ function resetScroll(event) {
     <div class="rows" :class="{ moving, paused }">
       <div v-for="(row, index) in rows" :key="index" class="row" @focusin="revealCard" @focusout="resetScroll">
         <div class="track" :style="{ '--duration': `${row.length * 8}s` }">
-          <!-- The second copy makes the loop seamless, and is hidden from all but the eye -->
+          <!-- The second copy makes the loop seamless, and is skipped by screen
+               readers and the Tab key, but can still be clicked -->
           <ul
             v-for="copy in moving ? 2 : 1"
             :key="copy"
             :class="{ copy: copy === 2 }"
             :aria-hidden="copy === 2 ? 'true' : undefined"
-            :inert="copy === 2"
           >
             <li v-for="model in row" :key="model.id">
-              <a :href="`https://huggingface.co/spaces/${model.id}`">
+              <a
+                :href="`https://huggingface.co/spaces/${model.id}`"
+                :tabindex="copy === 2 ? -1 : undefined"
+              >
                 <span class="emoji" aria-hidden="true">{{ model.emoji }}</span>
                 <span class="name">{{ model.name }}</span>
                 <span class="description">{{ model.description }}</span>
