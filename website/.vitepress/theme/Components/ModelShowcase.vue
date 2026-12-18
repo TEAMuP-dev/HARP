@@ -3,17 +3,21 @@ import { computed, onMounted, ref } from 'vue'
 import { data } from '../models.data.mjs'
 import { fetchModels } from '../spaces.mjs'
 
+const rowCount = 7
+
 const models = ref(data)
 // The cards move only once the page is interactive, since the button that stops them needs it
 const mounted = ref(false)
 const paused = ref(false)
 
 // Too few cards would not fill the width of a row, and would show their copies side by side
-const moving = computed(() => mounted.value && models.value.length >= 16)
+const moving = computed(() => mounted.value && models.value.length >= rowCount * 6)
 
-// Alternate models go to each row, so that both span the alphabet
+// The models are dealt out to the rows in turn, so that each row spans the alphabet
 const rows = computed(() =>
-  [0, 1].map((row) => models.value.filter((_, index) => index % 2 === row))
+  Array.from({ length: rowCount }, (_, row) =>
+    models.value.filter((_, index) => index % rowCount === row)
+  )
 )
 
 onMounted(async () => {
@@ -205,7 +209,7 @@ li a:focus-visible {
   animation: drift var(--duration) linear infinite;
 }
 
-.moving .row:nth-child(2) .track {
+.moving .row:nth-child(even) .track {
   animation-direction: reverse;
 }
 
@@ -236,7 +240,7 @@ li a:focus-visible {
 /* A still grid of every model, for those who ask for less motion */
 @media (prefers-reduced-motion: reduce) {
   .rows {
-    max-height: 420px;
+    max-height: min(760px, 70vh);
     overflow-y: auto;
   }
 
